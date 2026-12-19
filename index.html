@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090D16" id="meta-theme-color">
+  <title>Súmula Vinculante do Lanche</title>
+
+  <!-- Aplica o tema salvo antes da renderização para evitar flash de cor (FOUC) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('sumula_lanche_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved ? saved : (prefersDark ? 'dark' : 'dark');
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            obsidian: '#090D16',
+            graphite: '#131926',
+            gold: {
+              DEFAULT: '#C9A84C',
+              light: '#E6CF8B',
+              deep: '#8A6514'
+            },
+            corpblue: {
+              DEFAULT: '#1D4ED8',
+              light: '#38BDF8'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- QRCode.js para geração de QR Codes Pix EMV -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* =====================================================================
+       VARIÁVEIS SEMÂNTICAS DE TEMA (WCAG AA+ CONTRASTE EM CLARO E ESCURO)
+       ===================================================================== */
+    :root {
+      color-scheme: light;
+      --bg-base: #F1F5F9;
+      --bg-grad-1: rgba(29, 78, 216, 0.08);
+      --bg-grad-2: rgba(184, 142, 40, 0.09);
+      --bg-grad-3: rgba(14, 165, 233, 0.06);
+      --bg-end: #E2E8F0;
+
+      --header-bg: rgba(255, 255, 255, 0.88);
+      --header-border: rgba(15, 23, 42, 0.10);
+
+      --card-bg: #FFFFFF;
+      --card-bg-2: #FBFDFE;
+      --card-border: rgba(15, 23, 42, 0.12);
+      --card-featured-border: rgba(168, 127, 29, 0.48);
+      --card-hover-border: rgba(168, 127, 29, 0.62);
+      --card-shadow: 0 18px 42px -18px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.04);
+
+      --surface-soft: #F8FAFC;
+      --surface-muted: #EEF2F7;
+      --surface-border: #CBD5E1;
+
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      --text-gold: #8A6514;
+      --text-blue: #0369A1;
+      --text-indigo: #1D4ED8;
+      --text-emerald: #047857;
+      --text-danger: #B91C1C;
+
+      --input-bg: #FFFFFF;
+      --input-border: #CBD5E1;
+      --input-text: #0F172A;
+      --input-placeholder: #64748B;
+      --input-focus-bg: #FFFFFF;
+      --input-focus-border: #1D4ED8;
+      --input-focus-ring: rgba(29, 78, 216, 0.18);
+
+      --emv-bg: #F1F5F9;
+      --emv-border: #94A3B8;
+      --emv-text: #0F172A;
+
+      --btn-sec-bg: #F1F5F9;
+      --btn-sec-hover: #E2E8F0;
+      --btn-sec-text: #0F172A;
+      --btn-sec-border: #CBD5E1;
+
+      --tab-bar-bg: rgba(255, 255, 255, 0.92);
+      --tab-bar-border: rgba(15, 23, 42, 0.12);
+      --tab-text: #334155;
+      --tab-hover-bg: #E2E8F0;
+      --tab-active-bg: #0F172A;
+      --tab-active-text: #FFFFFF;
+
+      --badge-gold-bg: rgba(184, 142, 40, 0.14);
+      --badge-gold-border: rgba(168, 127, 29, 0.42);
+      --badge-gold-text: #7A5810;
+
+      --badge-blue-bg: rgba(29, 78, 216, 0.10);
+      --badge-blue-border: rgba(29, 78, 216, 0.28);
+      --badge-blue-text: #1E40AF;
+
+      --badge-neutral-bg: #E2E8F0;
+      --badge-neutral-border: #CBD5E1;
+      --badge-neutral-text: #1E293B;
+
+      --badge-emerald-bg: rgba(16, 185, 129, 0.12);
+      --badge-emerald-border: rgba(5, 150, 105, 0.35);
+      --badge-emerald-text: #065F46;
+
+      --tile-bg: #F8FAFC;
+      --tile-hover-bg: #EEF2F7;
+      --tile-border: #CBD5E1;
+
+      --sumula-bg: linear-gradient(135deg, #ECFDF5 0%, #F0FDFA 55%, #ECFDF5 100%);
+      --sumula-border: #6EE7B7;
+      --sumula-title: #064E3B;
+      --sumula-text: #065F46;
+      --sumula-pill-bg: #A7F3D0;
+      --sumula-pill-text: #064E3B;
+
+      --divider: #E2E8F0;
+      --toast-bg: #0F172A;
+      --toast-text: #F8FAFC;
+      --hero-grad-from: #1D4ED8;
+      --hero-grad-via: #0369A1;
+      --hero-grad-to: #9A741B;
+    }
+
+    html.dark {
+      color-scheme: dark;
+      --bg-base: #090D16;
+      --bg-grad-1: rgba(29, 78, 216, 0.24);
+      --bg-grad-2: rgba(201, 168, 76, 0.14);
+      --bg-grad-3: rgba(56, 189, 248, 0.10);
+      --bg-end: #0E1420;
+
+      --header-bg: rgba(9, 13, 22, 0.80);
+      --header-border: rgba(148, 163, 184, 0.16);
+
+      --card-bg: rgba(22, 28, 42, 0.94);
+      --card-bg-2: rgba(13, 18, 28, 0.98);
+      --card-border: rgba(148, 163, 184, 0.18);
+      --card-featured-border: rgba(201, 168, 76, 0.38);
+      --card-hover-border: rgba(201, 168, 76, 0.50);
+      --card-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+      --surface-soft: rgba(9, 13, 22, 0.78);
+      --surface-muted: rgba(15, 23, 42, 0.88);
+      --surface-border: rgba(148, 163, 184, 0.22);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-gold: #E6CF8B;
+      --text-blue: #7DD3FC;
+      --text-indigo: #93C5FD;
+      --text-emerald: #6EE7B7;
+      --text-danger: #FCA5A5;
+
+      --input-bg: #0B101B;
+      --input-border: rgba(148, 163, 184, 0.28);
+      --input-text: #F8FAFC;
+      --input-placeholder: #94A3B8;
+      --input-focus-bg: #090D16;
+      --input-focus-border: #38BDF8;
+      --input-focus-ring: rgba(56, 189, 248, 0.22);
+
+      --emv-bg: #090D16;
+      --emv-border: rgba(148, 163, 184, 0.30);
+      --emv-text: #F2DCA0;
+
+      --btn-sec-bg: rgba(30, 41, 59, 0.92);
+      --btn-sec-hover: rgba(51, 65, 85, 0.98);
+      --btn-sec-text: #F8FAFC;
+      --btn-sec-border: rgba(148, 163, 184, 0.32);
+
+      --tab-bar-bg: rgba(15, 23, 42, 0.85);
+      --tab-bar-border: rgba(148, 163, 184, 0.18);
+      --tab-text: #CBD5E1;
+      --tab-hover-bg: rgba(51, 65, 85, 0.65);
+      --tab-active-bg: linear-gradient(135deg, #C9A84C 0%, #E0C370 100%);
+      --tab-active-text: #090D16;
+
+      --badge-gold-bg: rgba(201, 168, 76, 0.15);
+      --badge-gold-border: rgba(201, 168, 76, 0.40);
+      --badge-gold-text: #E6CF8B;
+
+      --badge-blue-bg: rgba(29, 78, 216, 0.28);
+      --badge-blue-border: rgba(56, 189, 248, 0.38);
+      --badge-blue-text: #93D5FD;
+
+      --badge-neutral-bg: rgba(30, 41, 59, 0.95);
+      --badge-neutral-border: rgba(148, 163, 184, 0.28);
+      --badge-neutral-text: #E2E8F0;
+
+      --badge-emerald-bg: rgba(16, 185, 129, 0.18);
+      --badge-emerald-border: rgba(52, 211, 153, 0.40);
+      --badge-emerald-text: #6EE7B7;
+
+      --tile-bg: rgba(9, 13, 22, 0.65);
+      --tile-hover-bg: rgba(22, 28, 42, 0.95);
+      --tile-border: rgba(148, 163, 184, 0.20);
+
+      --sumula-bg: linear-gradient(135deg, rgba(6, 78, 59, 0.45) 0%, rgba(15, 118, 110, 0.32) 55%, rgba(6, 78, 59, 0.45) 100%);
+      --sumula-border: rgba(52, 211, 153, 0.45);
+      --sumula-title: #ECFDF5;
+      --sumula-text: #A7F3D0;
+      --sumula-pill-bg: rgba(16, 185, 129, 0.25);
+      --sumula-pill-text: #A7F3D0;
+
+      --divider: rgba(148, 163, 184, 0.16);
+      --toast-bg: #131926;
+      --toast-text: #FFFFFF;
+      --hero-grad-from: #38BDF8;
+      --hero-grad-via: #E6CF8B;
+      --hero-grad-to: #C9A84C;
+    }
+
+    /* Base global */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse at 12% 8%, var(--bg-grad-1), transparent 44%),
+        radial-gradient(ellipse at 88% 15%, var(--bg-grad-2), transparent 42%),
+        radial-gradient(ellipse at 50% 95%, var(--bg-grad-3), transparent 50%),
+        linear-gradient(180deg, var(--bg-base) 0%, var(--bg-end) 100%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Utilitários ligados às variáveis de tema */
+    .theme-header {
+      background-color: var(--header-bg);
+      border-color: var(--header-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .theme-card {
+      background: linear-gradient(160deg, var(--card-bg) 0%, var(--card-bg-2) 100%);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.25s ease;
+    }
+    .theme-card:hover {
+      border-color: var(--card-hover-border);
+    }
+
+    .theme-card-featured {
+      border-color: var(--card-featured-border);
+    }
+
+    .theme-surface {
+      background-color: var(--surface-soft);
+      border: 1px solid var(--surface-border);
+    }
+
+    .theme-surface-muted {
+      background-color: var(--surface-muted);
+      border: 1px solid var(--surface-border);
+    }
+
+    .theme-divider {
+      border-color: var(--divider);
+    }
+
+    .t-primary { color: var(--text-primary); }
+    .t-secondary { color: var(--text-secondary); }
+    .t-muted { color: var(--text-muted); }
+    .t-gold { color: var(--text-gold); }
+    .t-blue { color: var(--text-blue); }
+    .t-indigo { color: var(--text-indigo); }
+    .t-emerald { color: var(--text-emerald); }
+    .t-danger { color: var(--text-danger); }
+
+    .hero-gradient-text {
+      background-image: linear-gradient(90deg, var(--hero-grad-from), var(--hero-grad-via), var(--hero-grad-to));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Inputs e selects com contraste garantido nos dois temas */
+    .theme-input {
+      background-color: var(--input-bg);
+      border: 1px solid var(--input-border);
+      color: var(--input-text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .theme-input::placeholder {
+      color: var(--input-placeholder);
+      opacity: 1;
+    }
+    .theme-input:focus {
+      outline: none;
+      background-color: var(--input-focus-bg);
+      border-color: var(--input-focus-border);
+      box-shadow: 0 0 0 3px var(--input-focus-ring);
+    }
+    .theme-input option {
+      background-color: var(--input-bg);
+      color: var(--input-text);
+    }
+
+    /* Campo de exibição EMV */
+    .emv-box {
+      background-color: var(--emv-bg);
+      border: 1px solid var(--emv-border);
+      color: var(--emv-text);
+    }
+
+    /* Botão principal Dourado (contraste ~8.3:1 com texto #090D16 em ambos os temas) */
+    .btn-gold {
+      background: linear-gradient(135deg, #C9A84C 0%, #E2C56A 100%);
+      color: #090D16;
+      border: 1px solid rgba(138, 101, 20, 0.35);
+      box-shadow: 0 10px 24px -8px rgba(184, 142, 40, 0.45);
+      transition: all 0.2s ease;
+    }
+    .btn-gold:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+    }
+    .btn-gold:active { transform: scale(0.98); }
+    .btn-gold:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* Botão secundário */
+    .btn-secondary {
+      background-color: var(--btn-sec-bg);
+      color: var(--btn-sec-text);
+      border: 1px solid var(--btn-sec-border);
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover {
+      background-color: var(--btn-sec-hover);
+      border-color: var(--input-focus-border);
+    }
+    .btn-secondary:active { transform: scale(0.98); }
+
+    /* Badges semânticos */
+    .badge-gold {
+      background-color: var(--badge-gold-bg);
+      border: 1px solid var(--badge-gold-border);
+      color: var(--badge-gold-text);
+    }
+    .badge-blue {
+      background-color: var(--badge-blue-bg);
+      border: 1px solid var(--badge-blue-border);
+      color: var(--badge-blue-text);
+    }
+    .badge-neutral {
+      background-color: var(--badge-neutral-bg);
+      border: 1px solid var(--badge-neutral-border);
+      color: var(--badge-neutral-text);
+    }
+    .badge-emerald {
+      background-color: var(--badge-emerald-bg);
+      border: 1px solid var(--badge-emerald-border);
+      color: var(--badge-emerald-text);
+    }
+
+    /* Barra de abas */
+    .tab-bar {
+      background-color: var(--tab-bar-bg);
+      border: 1px solid var(--tab-bar-border);
+      box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .tab-btn {
+      color: var(--tab-text);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover {
+      background-color: var(--tab-hover-bg);
+      color: var(--text-primary);
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--tab-active-bg);
+      color: var(--tab-active-text);
+      box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Esconder scrollbar da barra de abas no mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Tile de ícone */
+    .icon-tile {
+      background-color: var(--tile-bg);
+      border: 1px solid var(--tile-border);
+      transition: all 0.2s ease;
+    }
+    .icon-tile:hover {
+      background-color: var(--tile-hover-bg);
+      border-color: var(--card-featured-border);
+      transform: translateY(-2px);
+    }
+
+    /* Banner Súmula Vinculante do Lanche */
+    .sumula-banner {
+      background: var(--sumula-bg);
+      border: 2px solid var(--sumula-border);
+    }
+    .sumula-title { color: var(--sumula-title); }
+    .sumula-text { color: var(--sumula-text); }
+    .sumula-pill {
+      background-color: var(--sumula-pill-bg);
+      color: var(--sumula-pill-text);
+    }
+
+    /* QR Code responsivo dentro da caixa branca */
+    .qr-inner img,
+    .qr-inner canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      margin: 0 auto;
+      border-radius: 8px;
+      image-rendering: pixelated;
+    }
+
+    /* Transição suave das abas */
+    .tab-panel {
+      animation: fadeSlide 0.22s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Animação feedback de cópia */
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(0.97); }
+      100% { transform: scale(1); }
+    }
+    .btn-pop { animation: pop 0.2s ease-in-out; }
+
+    /* Toast */
+    #toast {
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .toast-box {
+      background-color: var(--toast-bg);
+      color: var(--toast-text);
+      border: 1px solid rgba(201, 168, 76, 0.55);
+    }
+
+    /* =====================================================================
+       TUTORIAL LINKTREE (REPLICAS FIEIS 1:1 DAS TELAS ATUAIS)
+       ===================================================================== */
+    .lt-screen {
+      background-color: #FFFFFF;
+      color: #111827;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      box-shadow: 0 20px 45px -20px rgba(15, 23, 42, 0.32);
+    }
+    .lt-progress-track {
+      background-color: #E5E7EB;
+    }
+    .lt-progress-fill {
+      background: linear-gradient(90deg, #22C55E 0%, #4ADE80 100%);
+    }
+    .lt-callout-ring {
+      box-shadow: 0 0 0 3px #F59E0B, 0 0 0 6px rgba(245, 158, 11, 0.25);
+    }
+    .lt-callout-emerald {
+      box-shadow: 0 0 0 3px #10B981, 0 0 0 6px rgba(16, 185, 129, 0.25);
+    }
+    .lt-callout-purple {
+      box-shadow: 0 0 0 3px #7C3AED, 0 0 0 6px rgba(124, 58, 237, 0.28);
+    }
+    .lt-step-pill {
+      background-color: var(--surface-soft);
+      border: 1px solid var(--surface-border);
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+    .lt-step-pill:hover {
+      border-color: var(--card-featured-border);
+      color: var(--text-primary);
+    }
+    .lt-step-pill.active {
+      background: linear-gradient(135deg, #C9A84C 0%, #E2C56A 100%);
+      color: #090D16;
+      border-color: rgba(138, 101, 20, 0.4);
+      box-shadow: 0 6px 16px -6px rgba(184, 142, 40, 0.45);
+    }
+
+    /* Impressão limpa (Rateio & Cartaz Súmula do Lanche) */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+      }
+      .no-print { display: none !important; }
+      .theme-card, .theme-surface, .emv-box, .sumula-banner {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 1px solid #94A3B8 !important;
+        box-shadow: none !important;
+      }
+      .t-primary, .t-secondary, .t-muted, .t-gold, .t-blue, .t-emerald, .sumula-title, .sumula-text {
+        color: #0F172A !important;
+      }
+      .print-only-full {
+        max-width: 100% !important;
+        width: 100% !important;
+        grid-column: span 12 / span 12 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-400/30">
+
+  <!-- ===================== TOAST NOTIFICATION ===================== -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 no-print px-4 w-full max-w-md flex justify-center">
+    <div class="toast-box flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-2xl">
+      <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
+      <span id="toast-msg" class="text-sm font-semibold tracking-tight">Ação concluída</span>
+    </div>
+  </div>
+
+  <!-- Barra superior: tema -->
+  <header class="w-full border-b theme-header sticky top-0 z-40 no-print">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5Z" fill="rgba(255,255,255,0.2)"/>
+            <circle cx="8.5" cy="10.5" r="1" fill="currentColor" stroke="none"/>
+            <circle cx="13.5" cy="14.5" r="1" fill="currentColor" stroke="none"/>
+            <circle cx="9.5" cy="15.5" r="0.9" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold t-primary leading-tight tracking-tight truncate">Súmula <span class="t-gold">Vinculante do Lanche</span></h1>
+          <p class="text-[11px] sm:text-xs t-muted font-medium truncate">Caixinha do pote de bolacha, com Pix e QR Code</p>
+        </div>
+      </div>
+      <button type="button" onclick="toggleTheme()" aria-label="Alternar tema claro e escuro" class="btn-secondary min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2 cursor-pointer shrink-0">
+        <span class="theme-toggle-icon"></span>
+        <span class="theme-toggle-label hidden sm:inline">Escuro</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 no-print">
+      <div class="max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full badge-emerald mb-3">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span class="text-[11px] font-bold uppercase tracking-wider">Jurisprudência da Copa • Modo Descontraído</span>
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold t-primary tracking-tight leading-tight">
+          Súmula Vinculante <span class="hero-gradient-text">do Lanche</span>
+        </h2>
+        <p class="text-sm sm:text-base t-muted mt-2 leading-relaxed">
+          Configure com a chave Pix da sua copa/equipe, compartilhe o link ou imprima o cartaz com QR Code para colar no pote de bolacha!
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="copyField('lanche-link-output', 'Link da Súmula copiado!')" class="btn-secondary min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">
+          Copiar link para compartilhar
+        </button>
+        <button type="button" onclick="window.print()" class="btn-gold min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+          Imprimir cartaz
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      <!-- Configurador (oculto na impressão) -->
+      <div class="lg:col-span-6 space-y-4 theme-card rounded-3xl p-6 no-print">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b theme-divider">
+          <h3 class="text-sm font-bold t-primary uppercase tracking-wider">Personalizar Caixinha da Copa</h3>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold badge-emerald">EDITÁVEL</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="lanche-receiver" class="block text-xs font-bold t-secondary uppercase tracking-wider mb-1.5">Nome / Identificação</label>
+            <input id="lanche-receiver" type="text" value="Copa da Equipe" oninput="updateLancheAll()" placeholder="Ex: Copa da Equipe" class="theme-input w-full rounded-xl px-4 py-2.5 text-sm">
+          </div>
+          <div>
+            <label for="lanche-city" class="block text-xs font-bold t-secondary uppercase tracking-wider mb-1.5">Cidade</label>
+            <input id="lanche-city" type="text" value="Goiânia - GO" oninput="updateLancheAll()" placeholder="Ex: Goiânia - GO" class="theme-input w-full rounded-xl px-4 py-2.5 text-sm">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="lanche-pix-type" class="block text-xs font-bold t-secondary uppercase tracking-wider mb-1.5">Tipo de Chave</label>
+            <select id="lanche-pix-type" onchange="updateLancheAll()" class="theme-input w-full rounded-xl px-3 py-2.5 text-sm font-medium">
+              <option value="Aleatória">Chave Aleatória</option>
+              <option value="Telefone">Telefone</option>
+              <option value="E-mail">E-mail</option>
+              <option value="CPF/CNPJ">CPF / CNPJ</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="lanche-pix-key" class="block text-xs font-bold t-secondary uppercase tracking-wider mb-1.5">Chave Pix da Copa</label>
+            <input id="lanche-pix-key" type="text" oninput="updateLancheAll()" placeholder="Digite a chave Pix que receberá as contribuições" class="theme-input w-full rounded-xl px-4 py-2.5 text-sm">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="lanche-badge-label" class="block text-xs font-bold t-secondary uppercase tracking-wider mb-1.5">Etiqueta da Súmula</label>
+            <input id="lanche-badge-label" type="text" value="Súmula Vinculante nº 01" oninput="updateLancheAll()" class="theme-input w-full rounded-xl px-4 py-2.5 text-sm">
+          </div>
+          <div>
+            <label for="lanche-amount" class="block text-xs font-bold t-gold uppercase tracking-wider mb-1.5">Valor Sugerido no EMV (opcional)</label>
+            <input id="lanche-amount" type="text" inputmode="decimal" oninput="updateLancheAll()" placeholder="Ex: 2,00 (ou deixe livre)" class="theme-input w-full rounded-xl px-4 py-2.5 text-sm font-semibold">
+          </div>
+        </div>
+
+        <div>
+          <label for="lanche-message" class="block text-xs font-bold t-secondary uppercase tracking-wider mb-1.5">Texto da Jurisprudência</label>
+          <textarea id="lanche-message" rows="3" oninput="updateLancheAll()" class="theme-input w-full rounded-xl px-4 py-2.5 text-sm resize-none">Fica pacificado o entendimento: quem come a bolacha, contribui com o pote. Um Pix a partir de R$ 2 mantém o estoque abastecido e evita embargos de estômago vazio!</textarea>
+        </div>
+
+        <!-- Link público #lanche=... -->
+        <div class="theme-surface rounded-2xl p-4 space-y-2 border-[#C9A84C]/35">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold t-gold uppercase tracking-wider">Link Público da Súmula</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="lanche-link-output" type="text" readonly value="Digite a chave Pix acima..." class="theme-input w-full rounded-xl px-3 py-2 text-xs font-mono truncate">
+            <button type="button" onclick="copyField('lanche-link-output', 'Link da Súmula copiado!')" class="btn-gold flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">Copiar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cartão / Cartaz da Súmula Vinculante do Lanche -->
+      <div class="lg:col-span-6 print-only-full">
+        <div class="theme-card max-w-[480px] mx-auto rounded-[32px] p-6 sm:p-8 text-center relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#32BCAD] via-[#00BDAE] to-[#087c55]"></div>
+
+          <!-- Banner Súmula Vinculante -->
+          <div class="mb-5 text-left">
+            <div class="sumula-banner relative p-4 rounded-2xl shadow-sm overflow-hidden">
+              <svg class="absolute -right-3 -bottom-3 w-20 h-20 opacity-10 pointer-events-none" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2L14.8 4.8L18.8 4.8L18.8 8.8L21.6 11.6L18.8 14.4L18.8 18.4L14.8 18.4L12 21.2L9.2 18.4L5.2 18.4L5.2 14.4L2.4 11.6L5.2 8.8L5.2 4.8L9.2 4.8L12 2Z"/>
+              </svg>
+              <div class="relative flex items-start gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md flex items-center justify-center shrink-0">
+                  <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5Z" fill="rgba(255,255,255,0.2)"/>
+                    <circle cx="8.5" cy="10.5" r="1" fill="currentColor" stroke="none"/>
+                    <circle cx="13.5" cy="14.5" r="1" fill="currentColor" stroke="none"/>
+                    <circle cx="9.5" cy="15.5" r="0.9" fill="currentColor" stroke="none"/>
+                    <path d="M15 4.5l1.5 1.5L19 3.5" stroke-width="2"/>
+                  </svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span id="lanche-prev-badge" class="sumula-pill inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full">
+                      ⚖️ Súmula Vinculante nº 01
+                    </span>
+                    <span class="text-[10px] font-bold sumula-text">• Jurisprudência da Copa</span>
+                  </div>
+                  <h3 class="text-sm sm:text-[15px] font-extrabold sumula-title leading-snug">Súmula Vinculante do Lanche</h3>
+                  <p id="lanche-prev-msg" class="text-xs mt-1 leading-relaxed sumula-text">
+                    Fica pacificado o entendimento: quem come a bolacha, contribui com o pote. Um Pix a partir de R$ 2 mantém o estoque abastecido e evita embargos de estômago vazio!
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Identificação + QR -->
+          <div class="flex flex-col items-center">
+            <div class="w-[184px] h-[184px] rounded-2xl bg-white p-3 flex items-center justify-center shadow-lg border border-slate-200 mb-3">
+              <div id="lanche-qr-box" class="qr-inner w-full h-full flex items-center justify-center hidden"></div>
+              <span id="lanche-qr-placeholder" class="text-xs text-slate-600 font-semibold text-center px-2">
+                Informe a chave Pix da copa ao lado
+              </span>
+            </div>
+            <p id="lanche-prev-receiver" class="text-base font-extrabold t-primary">Copa da Equipe</p>
+            <p id="lanche-prev-city" class="text-xs t-muted mb-3">Goiânia - GO • Pagamento via Pix</p>
+          </div>
+
+          <!-- Código EMV -->
+          <div id="lanche-emv-output" class="emv-box w-full min-h-[48px] p-3 rounded-xl font-mono text-[11px] break-all text-center select-all flex items-center justify-center leading-relaxed">
+            Aguardando chave Pix...
+          </div>
+
+          <!-- Botões -->
+          <div class="grid grid-cols-2 gap-2.5 mt-3 no-print">
+            <button type="button" onclick="copyLancheEmv()" class="btn-gold min-h-[46px] px-3 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              Copiar Pix
+            </button>
+            <button type="button" onclick="shareLanchePix()" class="btn-secondary min-h-[46px] px-3 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4 t-emerald" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+              Compartilhar
+            </button>
+          </div>
+
+          <!-- Atalhos rápidos de banco -->
+          <div class="mt-4 pt-4 border-t theme-divider no-print">
+            <p class="text-[10px] font-bold uppercase tracking-widest t-muted mb-2.5">Copiar e abrir meu banco</p>
+            <div class="grid grid-cols-4 gap-2" id="lanche-bank-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================== RODAPÉ ===================== -->
+  <footer class="w-full mt-12 border-t theme-header no-print">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-7 flex flex-col items-center text-center gap-2.5">
+      <div class="flex items-center gap-2">
+        <span class="w-6 h-[1px] bg-[#C9A84C]/60"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-[#C9A84C]"></span>
+        <span class="w-6 h-[1px] bg-[#C9A84C]/60"></span>
+      </div>
+      <p class="text-sm font-bold t-primary tracking-wide">Súmula Vinculante do Lanche</p>
+      <a
+        href="https://github.com/ahmed77-cmyk"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full btn-secondary text-xs font-bold hover:scale-[1.02]"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+        </svg>
+        <span>ahmed77-cmyk</span>
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    'use strict';
+
+    // Lista de bancos suportados (Android intent:// + iOS scheme)
+    const BANK_APPS = {
+      nubank:      { name: 'Nubank',          pkg: 'com.nu.production',      ios: 'nubank://' },
+      itau:        { name: 'Itaú',            pkg: 'com.itau',               ios: 'itau://' },
+      bb:          { name: 'BB',              pkg: 'br.com.bb.android',      ios: 'bb://' },
+      inter:       { name: 'Inter',           pkg: 'br.com.intermedium',     ios: 'inter://' },
+      bradesco:    { name: 'Bradesco',        pkg: 'com.bradesco',           ios: 'bradesco://' },
+      caixa:       { name: 'Caixa',           pkg: 'br.com.gabba.Caixa',     ios: 'caixa://' },
+      mercadopago: { name: 'M. Pago',         pkg: 'com.mercadopago.wallet', ios: 'mercadopago://' },
+      picpay:      { name: 'PicPay',          pkg: 'com.picpay',             ios: 'picpay://' }
+    };
+
+    const state = {
+      lancheEmv: '',
+      toastTimer: null
+    };
+
+    // ---------------------------------------------------------------------
+    // TEMA CLARO / ESCURO
+    // ---------------------------------------------------------------------
+    const SUN_ICON = `<svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>`;
+    const MOON_ICON = `<svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`;
+
+    function applyThemeUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const metaColor = document.getElementById('meta-theme-color');
+      if (metaColor) metaColor.setAttribute('content', isDark ? '#090D16' : '#F1F5F9');
+      document.querySelectorAll('.theme-toggle-icon').forEach(el => {
+        el.innerHTML = isDark ? SUN_ICON : MOON_ICON;
+      });
+      document.querySelectorAll('.theme-toggle-label').forEach(el => {
+        el.textContent = isDark ? 'Claro' : 'Escuro';
+      });
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem('sumula_lanche_theme', isDark ? 'dark' : 'light');
+      } catch (e) {}
+      applyThemeUI();
+    }
+
+    // ---------------------------------------------------------------------
+    // UTILITÁRIOS (TOAST, CLIPBOARD, ESCAPE, BASE64 UTF-8, URL BASE)
+    // ---------------------------------------------------------------------
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toast-msg');
+      const icon = document.getElementById('toast-icon');
+      msg.textContent = message;
+      icon.className = isError
+        ? 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0'
+        : 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3000);
+    }
+
+    function copyText(text, successMsg = 'Copiado para a área de transferência!') {
+      const cleaned = String(text || '').trim();
+      if (
+        !cleaned ||
+        cleaned.includes('Digite ') ||
+        cleaned.includes('Aguardando ')
+      ) {
+        showToast('Preencha o campo antes de copiar.', true);
+        return false;
+      }
+
+      const ta = document.createElement('textarea');
+      ta.value = cleaned;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, cleaned.length);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+
+      if (ok) {
+        showToast(successMsg);
+      } else {
+        showToast('Selecione o texto manualmente para copiar.', true);
+      }
+      return ok;
+    }
+
+    function copyField(fieldId, msg) {
+      const el = document.getElementById(fieldId);
+      if (el) copyText(el.value, msg);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function encodeBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function getShareBaseUrl() {
+      const href = window.location.href || '';
+      if (href.startsWith('http://') || href.startsWith('https://') || href.startsWith('file://')) {
+        return href.split('?')[0].split('#')[0];
+      }
+      return 'https://ahmed77-cmyk.github.io/sumula-lanche/';
+    }
+
+    // ---------------------------------------------------------------------
+    // MOTOR PIX EMV / BR CODE (ESPECIFICAÇÃO BANCO CENTRAL + CRC16)
+    // ---------------------------------------------------------------------
+    function emvField(id, value) {
+      const str = String(value);
+      return `${id}${str.length.toString().padStart(2, '0')}${str}`;
+    }
+
+    function cleanEmvText(text, maxLen) {
+      return String(text || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9 \-.]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toUpperCase()
+        .slice(0, maxLen);
+    }
+
+    function crc16(payload) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < payload.length; i++) {
+        crc ^= payload.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000)
+            ? (((crc << 1) ^ 0x1021) & 0xFFFF)
+            : ((crc << 1) & 0xFFFF);
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function normalizePixKeyForDict(rawKey, type) {
+      const trimmed = String(rawKey || '').trim();
+      if (!trimmed) return '';
+      const t = String(type || '').toLowerCase();
+
+      if (t.includes('mail') || trimmed.includes('@')) {
+        return trimmed.toLowerCase().replace(/\s+/g, '');
+      }
+      if (t.includes('aleat') || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmed)) {
+        return trimmed.toLowerCase();
+      }
+      if (t.includes('tel') || t.includes('cel') || t.includes('fone') || trimmed.startsWith('+')) {
+        const digits = trimmed.replace(/\D/g, '');
+        if (!digits) return '';
+        return (digits.startsWith('55') && digits.length >= 12) ? `+${digits}` : `+55${digits}`;
+      }
+      if (t.includes('cpf') || t.includes('cnpj')) {
+        return trimmed.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      }
+      return trimmed;
+    }
+
+    function parseMoney(raw) {
+      const cleaned = String(raw || '').replace(/[^\d.,]/g, '').trim();
+      if (!cleaned) return '';
+      const norm = cleaned.includes(',')
+        ? cleaned.replace(/\./g, '').replace(',', '.')
+        : cleaned;
+      const num = parseFloat(norm);
+      if (isNaN(num) || num <= 0) return '';
+      return num.toFixed(2);
+    }
+
+    function formatBRL(val) {
+      const num = parseFloat(val);
+      if (isNaN(num) || num <= 0) return '';
+      return `R$ ${num.toFixed(2).replace('.', ',')}`;
+    }
+
+    function buildPixEmv(rawKey, name, city, type, amountFormatted) {
+      const raw = String(rawKey || '').trim();
+      if (!raw) return '';
+      if (raw.startsWith('000201') && raw.length > 40) return raw;
+
+      const key = normalizePixKeyForDict(raw, type);
+      if (!key) return '';
+
+      const merchantName = cleanEmvText(name || 'RECEBEDOR', 25) || 'RECEBEDOR';
+      const merchantCity = cleanEmvText(String(city || 'BRASIL').split('-')[0], 15) || 'BRASIL';
+      const gui = emvField('00', 'br.gov.bcb.pix');
+      const merchantAccount = emvField('26', gui + emvField('01', key));
+      const amountField = amountFormatted ? emvField('54', amountFormatted) : '';
+      const additionalData = emvField('62', emvField('05', '***'));
+
+      const payloadWithoutCrc =
+        emvField('00', '01') +
+        emvField('01', '11') +
+        merchantAccount +
+        emvField('52', '0000') +
+        emvField('53', '986') +
+        amountField +
+        emvField('58', 'BR') +
+        emvField('59', merchantName) +
+        emvField('60', merchantCity) +
+        additionalData +
+        '6304';
+
+      return payloadWithoutCrc + crc16(payloadWithoutCrc);
+    }
+
+    // Renderiza QR Code em resolução alta dentro de um container
+    function renderQrCode(boxId, placeholderId, text) {
+      const box = document.getElementById(boxId);
+      const placeholder = document.getElementById(placeholderId);
+      if (!box) return;
+      box.innerHTML = '';
+
+      if (!text || typeof QRCode === 'undefined') {
+        box.classList.add('hidden');
+        if (placeholder) placeholder.classList.remove('hidden');
+        return;
+      }
+
+      if (placeholder) placeholder.classList.add('hidden');
+      box.classList.remove('hidden');
+
+      try {
+        new QRCode(box, {
+          text,
+          width: 256,
+          height: 256,
+          colorDark: '#090D16',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (err) {
+        console.error('Erro ao gerar QR Code:', err);
+        box.classList.add('hidden');
+        if (placeholder) {
+          placeholder.textContent = 'Erro ao renderizar QR Code.';
+          placeholder.classList.remove('hidden');
+        }
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // ATALHOS PARA APLICATIVOS DE BANCOS (ANDROID / IOS / DESKTOP)
+    // ---------------------------------------------------------------------
+    function openBankApp(bankKey, getActiveCodeFn) {
+      const bank = BANK_APPS[bankKey];
+      if (!bank) return;
+
+      const code = getActiveCodeFn();
+      if (!code) {
+        showToast('Configure a chave Pix primeiro.', true);
+        return;
+      }
+
+      copyText(code, `Copiado! Abrindo ${bank.name}...`);
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      if (isAndroid) {
+        const fallback = encodeURIComponent(`https://play.google.com/store/apps/details?id=${bank.pkg}`);
+        window.location.href = `intent://#Intent;package=${bank.pkg};S.browser_fallback_url=${fallback};end`;
+        return;
+      }
+      if (isIOS) {
+        const timer = setTimeout(() => {
+          if (!document.hidden) {
+            showToast(`Código copiado! Abra o app ${bank.name} e cole na área Pix.`);
+          }
+        }, 1200);
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) clearTimeout(timer);
+        }, { once: true });
+        window.location.href = bank.ios;
+        return;
+      }
+      showToast(`Código copiado! Abra o app ${bank.name} no celular e cole no Pix.`);
+    }
+
+    function renderBankButtonsHTML(handlerExpr) {
+      return Object.entries(BANK_APPS).map(([key, bank]) => `
+        <button type="button" onclick="${handlerExpr.replace('KEY', key)}"
+          class="btn-secondary min-h-[38px] px-2 py-2 rounded-xl text-[11px] font-bold text-center cursor-pointer">
+          ${escapeHtml(bank.name)}
+        </button>
+      `).join('');
+    }
+
+    // ---------------------------------------------------------------------
+    // SÚMULA VINCULANTE DO LANCHE
+    // ---------------------------------------------------------------------
+    function getLancheData() {
+      return {
+        receiver: document.getElementById('lanche-receiver').value.trim() || 'Copa da Equipe',
+        city: document.getElementById('lanche-city').value.trim() || 'Goiânia - GO',
+        type: document.getElementById('lanche-pix-type').value,
+        key: document.getElementById('lanche-pix-key').value.trim(),
+        badge: document.getElementById('lanche-badge-label').value.trim() || 'Súmula Vinculante nº 01',
+        amount: parseMoney(document.getElementById('lanche-amount').value),
+        msg: document.getElementById('lanche-message').value.trim() || 'Quem come a bolacha, contribui com o pote!'
+      };
+    }
+
+    function updateLancheAll() {
+      const d = getLancheData();
+      document.getElementById('lanche-prev-badge').textContent = `⚖️ ${d.badge}`;
+      document.getElementById('lanche-prev-msg').textContent = d.msg;
+      document.getElementById('lanche-prev-receiver').textContent = d.receiver;
+      document.getElementById('lanche-prev-city').textContent = `${d.city} • Pagamento via Pix`;
+
+      const out = document.getElementById('lanche-emv-output');
+      const linkOut = document.getElementById('lanche-link-output');
+
+      if (!d.key) {
+        state.lancheEmv = '';
+        out.textContent = 'Aguardando chave Pix...';
+        linkOut.value = 'Digite a chave Pix acima...';
+        renderQrCode('lanche-qr-box', 'lanche-qr-placeholder', '');
+        return;
+      }
+
+      state.lancheEmv = buildPixEmv(d.key, d.receiver, d.city, d.type, d.amount);
+      out.textContent = state.lancheEmv || 'Verifique a chave digitada';
+      renderQrCode('lanche-qr-box', 'lanche-qr-placeholder', state.lancheEmv);
+
+      linkOut.value = `${getShareBaseUrl()}#lanche=${encodeBase64Utf8(JSON.stringify(d))}`;
+    }
+
+    function copyLancheEmv() {
+      if (!state.lancheEmv) return showToast('Configure a chave Pix da copa primeiro.', true);
+      copyText(state.lancheEmv, 'Código Pix do Lanche copiado!');
+    }
+
+    async function shareLanchePix() {
+      if (!state.lancheEmv) return showToast('Configure a chave Pix da copa primeiro.', true);
+      const d = getLancheData();
+      const text = `⚖️ ${d.badge}\n${d.msg}\n\nPix Copia e Cola:\n${state.lancheEmv}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Súmula Vinculante do Lanche', text });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      copyText(text, 'Súmula e código Pix copiados!');
+    }
+
+    // ---------------------------------------------------------------------
+    // INICIALIZAÇÃO
+    // ---------------------------------------------------------------------
+    function init() {
+      applyThemeUI();
+      const bankGrid = document.getElementById('lanche-bank-grid');
+      if (bankGrid) {
+        bankGrid.innerHTML = renderBankButtonsHTML("openBankApp('KEY', () => state.lancheEmv)");
+      }
+      updateLancheAll();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
